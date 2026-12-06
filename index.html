@@ -891,6 +891,12 @@
 
       .reveal { opacity: 1; transform: none; }
     }
+    .hero-search { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:24px; }
+    .hero-search label { font-weight:700; }
+    .hero-search input { font:inherit; max-width:100%; padding:10px 14px; color:#fff; background:#211b1e; border:1px solid #82756e; border-radius:6px; }
+    .hero-search input:focus-visible { outline:2px solid #efc87d; }
+    #hero-count { color:#ead3ab; font-size:.9rem; }
+    .hero-card[hidden] { display:none; }
   </style>
 </head>
 
@@ -1006,6 +1012,11 @@
           </p>
         </div>
 
+        <div class="hero-search">
+          <label for="hero-query">Поиск героя</label>
+          <input type="search" id="hero-query" placeholder="Например, Rubick" autocomplete="off">
+          <span id="hero-count" role="status"></span>
+        </div>
         <div class="hero-grid">
           <article class="hero-card reveal">
             <img src="luna.png" alt="Luna — персонаж Dota 2" loading="lazy" decoding="async">
@@ -1383,6 +1394,21 @@
   <script>
     (() => {
       "use strict";
+
+      const query = document.getElementById("hero-query");
+      const count = document.getElementById("hero-count");
+      const cards = Array.from(document.querySelectorAll(".hero-card"));
+      function filterHeroes() {
+        const term = query.value.trim().toLowerCase();
+        let visible = 0;
+        for (const card of cards) {
+          card.hidden = !card.querySelector("h3").textContent.toLowerCase().includes(term);
+          if (!card.hidden) visible++;
+        }
+        count.textContent = visible ? `Найдено: ${visible} из ${cards.length}` : "Герой не найден";
+      }
+      query.addEventListener("input", filterHeroes);
+      filterHeroes();
 
       const menuToggle = document.getElementById("menuToggle");
       const navMenu = document.getElementById("navMenu");
